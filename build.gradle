@@ -1,0 +1,31 @@
+plugins {
+    id 'groovy'
+    id 'application'
+}
+
+def groovyVersion = project.findProperty('groovyVersion') ?: '5.0.6-SNAPSHOT'
+
+repositories {
+    mavenCentral()
+    maven {
+        url 'https://repository.apache.org/content/repositories/snapshots/'
+        mavenContent { snapshotsOnly() }
+        content { includeGroupByRegex 'org\\.apache\\.groovy.*' }
+    }
+}
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(21) }
+}
+
+dependencies {
+    implementation "org.apache.groovy:groovy:${groovyVersion}"
+}
+
+application {
+    mainClass = 'Main'
+}
+
+tasks.named('run') {
+    doFirst { println "Running on Groovy ${groovyVersion}, Java ${System.getProperty('java.version')}" }
+}
