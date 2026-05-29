@@ -4,6 +4,27 @@ Standalone reproducer for the runtime-visibility half of
 [apache/grails-core PR #15557](https://github.com/apache/grails-core/pull/15557)
 row 4 (the Grails 8 / Groovy 5 / Spring Boot 4 migration PR).
 
+## Status: root cause confirmed and fixed upstream
+
+[Paul King confirmed this diagnosis](https://github.com/jamesfredley/groovy5-builder-simplestrategy-runtime-bug/commit/1b8feaffc)
+and filed + fixed it as
+[GROOVY-12040](https://issues.apache.org/jira/browse/GROOVY-12040) ("restore
+@Builder retention to RUNTIME in 5.0.x"). `@Builder` had been flipped from
+`@Retention(RUNTIME)` to `@Retention(SOURCE)` in Groovy 5.0.0 (GROOVY-10855
+scope-creep). The fix is **merged on `master`, fix-version 5.0.7 + 6.0.0-alpha-2**.
+
+Verified locally:
+
+| Groovy | `Builder` retention | `getAnnotation(Builder)` |
+|---|---|---|
+| 4.0.31 | RUNTIME | non-null (works) |
+| 5.0.6 (released) | SOURCE | **null** (the bug) |
+| 5.0.7-SNAPSHOT (off `GROOVY_5_0_X`) | SOURCE | **null** - not yet backported |
+
+So the Grails `ConfigurationBuilder` workaround must **stay until GROOVY-12040
+is backported to `GROOVY_5_0_X`** and a fixed `5.0.7-SNAPSHOT` is published; the
+snapshot consumed by the PR does not yet contain it.
+
 ## TL;DR
 
 `@groovy.transform.builder.Builder` is annotated `@Retention(SOURCE)` upstream

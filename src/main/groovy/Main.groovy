@@ -70,11 +70,17 @@ class Main {
     }
 
     static boolean checkSettersChainAsExpected() {
-        println '[case] SimpleStrategy generated setters return `this` for fluent chaining'
+        // @Builder(builderStrategy = SimpleStrategy, prefix = '') generates
+        // fluent setters named after the property (host(...) / port(...)) that
+        // return `this`. (With the default prefix they would be setHost/setPort.)
+        // The plain JavaBean property setters (void setHost(...)) also exist, so
+        // calling setHost(...).setPort(...) would NPE on the void return - that
+        // is a JavaBean/Builder naming distinction, not a Groovy-version bug.
+        println '[case] SimpleStrategy generated fluent setters (prefix = \'\') return `this` for chaining'
         try {
             def s = new MySettings()
-                    .setHost('remotehost')
-                    .setPort(5433)
+                    .host('remotehost')
+                    .port(5433)
             println "  host=${s.host} port=${s.port}"
             return s.host == 'remotehost' && s.port == 5433
         } catch (Throwable t) {
